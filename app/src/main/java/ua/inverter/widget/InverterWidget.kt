@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -48,6 +49,9 @@ class InverterWidget : AppWidgetProvider() {
         private const val RED = 0xFFFF5A52.toInt()
         private const val GREY = 0xFFB0B0B0.toInt()
 
+        /** Дані котла старші за 40 хв показуються сірим (віджет оновлюється раз на 15 хв). */
+        private const val BOILER_STALE_MS = 40 * 60_000L
+
         fun formatW(w: Double): String =
             if (w >= 1000) String.format(Locale.US, "%.1f kW", w / 1000) else "${w.roundToInt()} W"
 
@@ -73,12 +77,31 @@ class InverterWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.load, load)
             v.setTextViewText(R.id.pv, p.pvW?.let { formatW(it) } ?: "—")
 
+            // Котел: колонка видима, лише якщо в застосунку вказано ключ сервера котла
+            if (p.boilerEnabled) {
+                v.setViewVisibility(R.id.boilerCol, View.VISIBLE)
+                val fresh = System.currentTimeMillis() - p.boilerLastSuccess < BOILER_STALE_MS
+                val t = p.boilerTemp
+                val boilerColor = when {
+                    t == null || !fresh -> GREY
+                    p.boilerStatus == "hot" -> RED
+                    p.boilerStatus == "warm" -> AMBER
+                    p.boilerStatus == "ok" -> GREEN
+                    else -> GREY // stale / unknown: сервер давно не отримував даних від датчика
+                }
+                v.setTextViewText(R.id.boiler, t?.let { "${it.roundToInt()}°" } ?: "—")
+                v.setTextColor(R.id.boiler, boilerColor)
+            } else {
+                v.setViewVisibility(R.id.boilerCol, View.GONE)
+            }
+
             val status = p.status ?: buildString {
                 p.batteryV?.let { append(String.format(Locale.US, "%.1f V · ", it)) }
                 if (p.lastSuccess > 0) {
                     append(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(p.lastSuccess)))
                 }
                 if (p.lastError != null) append(if (p.lastSuccess > 0) "  ⚠" else "⚠ ${p.lastError}")
+                if (p.boilerEnabled && p.boilerError != null) append("  🔥⚠")
             }
             v.setTextViewText(R.id.status, status)
 

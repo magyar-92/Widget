@@ -87,6 +87,45 @@
             android:text="Перевірити сповіщення і голос" />
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Котел"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="Адреса й ключ сервера котла (api_key з config.json). Якщо ключ порожній, колонка котла у віджеті не показується."
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/boilerUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="http://IP:8090/boiler"
+            android:importantForAutofill="no"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/boilerKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ключ доступу"
+            android:importantForAutofill="no"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/checkBoiler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Зберегти й перевірити котел" />
+
+        <TextView
             android:id="@+id/result"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

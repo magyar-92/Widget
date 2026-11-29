@@ -28,6 +28,41 @@ class MainActivity : Activity() {
         val voice = findViewById<CheckBox>(R.id.voice)
         val out = findViewById<TextView>(R.id.result)
 
+        val boilerUrl = findViewById<EditText>(R.id.boilerUrl)
+        val boilerKey = findViewById<EditText>(R.id.boilerKey)
+        val checkBoiler = findViewById<Button>(R.id.checkBoiler)
+        boilerUrl.setText(prefs.boilerUrl)
+        boilerKey.setText(prefs.boilerKey ?: "")
+
+        checkBoiler.setOnClickListener {
+            prefs.boilerUrl = boilerUrl.text.toString().trim().ifEmpty { BoilerApi.DEFAULT_URL }
+            prefs.boilerKey = boilerKey.text.toString().trim()
+            if (!prefs.boilerEnabled) {
+                InverterWidget.render(this)
+                out.text = "Ключ порожній — котел у віджеті вимкнено"
+                return@setOnClickListener
+            }
+            checkBoiler.isEnabled = false
+            out.text = "Підключаюся до сервера котла…"
+            io.execute {
+                val b = UpdateWorker.refreshBoiler(this)
+                InverterWidget.render(this)
+                UpdateWorker.schedule(this)
+                val text = if (b == null) {
+                    "❌ ${prefs.boilerError ?: "невідома помилка"}"
+                } else buildString {
+                    append("✅ Котел: ${b.temp?.let { "$it °C" } ?: "немає даних"}\n")
+                    append("Статус: ${b.status}")
+                    b.error?.let { append("\nПомилка на сервері: $it") }
+                    append("\n\nТемпература з'явиться у віджеті «Інвертор» четвертою колонкою.")
+                }
+                runOnUiThread {
+                    out.text = text
+                    checkBoiler.isEnabled = true
+                }
+            }
+        }
+
         user.setText(prefs.user ?: "")
         sn.setText(prefs.wantedSn ?: "")
         threshold.setText(prefs.alertThreshold.toString())
