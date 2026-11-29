@@ -92,6 +92,40 @@ class Prefs(ctx: Context) {
         get() = str("status")?.takeIf { System.currentTimeMillis() - sp.getLong("statusAt", 0L) < 90_000 }
         set(v) = sp.edit().putString("status", v).putLong("statusAt", System.currentTimeMillis()).apply()
 
+    // Котел (сервер boiler_server.py)
+    var boilerUrl: String
+        get() = str("boilerUrl") ?: BoilerApi.DEFAULT_URL
+        set(v) = put("boilerUrl", v)
+    /** Ключ доступу до сервера котла (api_key з config.json). Порожній — котел не показується. */
+    var boilerKey: String?
+        get() = str("boilerKey")
+        set(v) = put("boilerKey", v)
+    val boilerEnabled: Boolean
+        get() = !boilerKey.isNullOrBlank()
+    var boilerTemp: Double?
+        get() = dbl("boilerTemp")
+        set(v) = putDbl("boilerTemp", v)
+    var boilerStatus: String?
+        get() = str("boilerStatus")
+        set(v) = put("boilerStatus", v)
+    var boilerLastSuccess: Long
+        get() = sp.getLong("boilerLastSuccess", 0L)
+        set(v) = sp.edit().putLong("boilerLastSuccess", v).apply()
+    var boilerError: String?
+        get() = str("boilerError")
+        set(v) = put("boilerError", v)
+    /** Чи вже надіслано сповіщення про перегрів (скидається, коли котел охолов до «ok»). */
+    var boilerHotAlerted: Boolean
+        get() = sp.getBoolean("boilerHotAlerted", false)
+        set(v) = sp.edit().putBoolean("boilerHotAlerted", v).apply()
+
+    fun saveBoiler(b: BoilerReading) {
+        boilerTemp = b.temp
+        boilerStatus = b.status
+        boilerLastSuccess = System.currentTimeMillis()
+        boilerError = b.error
+    }
+
     fun saveReading(r: Reading) {
         soc = r.soc
         loadW = r.loadW

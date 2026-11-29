@@ -98,6 +98,9 @@ object Speaker {
         }
     }
 
+    fun boilerHotText(temp: Int): String =
+        "Увага! Температура котла $temp ${plural(temp, "градус", "градуси", "градусів")}. Перевірте котел."
+
     fun lowBatteryText(soc: Int, loadW: Int?): String = buildString {
         append("Увага! Заряд акумулятора інвертора $soc ${plural(soc, "відсоток", "відсотки", "відсотків")}. ")
         if (loadW != null) append("Навантаження $loadW ${plural(loadW, "ват", "вати", "ват")}. ")

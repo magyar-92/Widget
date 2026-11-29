@@ -43,9 +43,25 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
                     prefs.lastError = e.message ?: e.toString()
                 }
             }
+            refreshBoiler(ctx) // незалежно від інвертора: помилка одного не ховає дані іншого
             prefs.status = null
             InverterWidget.render(ctx)
             return reading
+        }
+
+        /** Синхронно читає дані котла, якщо вказано ключ. Не перемальовує віджет. */
+        fun refreshBoiler(ctx: Context): BoilerReading? {
+            val prefs = Prefs(ctx)
+            if (!prefs.boilerEnabled) return null
+            return try {
+                BoilerApi.read(prefs).also {
+                    prefs.saveBoiler(it)
+                    Alerts.checkBoiler(ctx, it)
+                }
+            } catch (e: Exception) {
+                prefs.boilerError = e.message ?: e.toString()
+                null
+            }
         }
 
         /** Автооновлення раз на 15 хв (мінімум, який дозволяє Android). */

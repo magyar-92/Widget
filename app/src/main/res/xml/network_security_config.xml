@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Незашифрований HTTP дозволено лише для сервера котла. Решта (хмара SmartESS) — тільки HTTPS. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">5.44.252.138</domain>
+    </domain-config>
+</network-security-config>
